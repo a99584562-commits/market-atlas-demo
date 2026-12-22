@@ -1,8 +1,10 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import {
   Plus,
   Minus,
   Maximize,
+  Minimize,
+  RotateCcw,
   ChevronDown,
   Building2,
   HardHat,
@@ -13,6 +15,7 @@ import {
   ChartNoAxesColumn,
 } from "lucide-react";
 import { shapes, mln, plural } from "./model";
+import { center, initialView, levels, pan, step } from "./mapView";
 const colors = [1, 2, 3, 4, 5].map((level) => `var(--map-${level})`);
 const layers = {
   volume: ["Сдано жилья", [1, 2, 3, 4], (n) => mln(n)],
@@ -59,11 +62,19 @@ export function AtlasMap({ regions, current, choose }) {
   }, []);
   const [metric, setMetric] = useState("volume");
   const [hover, setHover] = useState(null);
-  const [[zoom, x, y], setView] = useState([1, 0, 0]);
+  const [view, setView] = useState(initialView);
+  const { level, x, y } = view;
+  const zoom = levels[level];
+  const [expanded, setExpanded] = useState(false);
+  const screen = useRef(null);
+  const toggleButton = useRef(null);
+  const restoreFocus = useRef(false);
+  const moved = useRef(false);
+  const [panning, setPanning] = useState(false);
   const drag = useRef(null);
   useEffect(() => {
     setHover(null);
-    setView([1, 0, 0]);
+    setView(initialView);
   }, [current.id]);
   const [, limits, print] = layers[metric];
   const fill = (r) =>
@@ -71,17 +82,40 @@ export function AtlasMap({ regions, current, choose }) {
       limits.filter((n) => r[metric] >= n * (metric === "volume" ? 1e6 : 1))
         .length
     ];
-  function move(z, dx, dy) {
-    const clamp = (n, max) => Math.min(max, Math.max(-max, n));
-    setView([z, clamp(dx, 465 * (z - 1)), clamp(dy, 255 * (z - 1))]);
+  useLayoutEffect(() => {
+    if (expanded) {
+      const dialog = screen.current;
+      dialog.showModal();
+      toggleButton.current.focus({ preventScroll: true });
+      restoreFocus.current = true;
+      return () => dialog.close();
+    }
+    if (restoreFocus.current)
+      toggleButton.current.focus({ preventScroll: true });
+  }, [expanded]);
+
+  function finishDrag(e) {
+    if (drag.current?.id !== e.pointerId) return;
+    drag.current = null;
+    setPanning(false);
   }
-  function scale(z) {
-    const k = Math.max(1, Math.min(5, z));
-    move(k, (495 - current.x) * (k - 1), (240 - current.y) * (k - 1));
+  function changeZoom(delta) {
+    setHover(null);
+    setView((currentView) => step(currentView, delta));
   }
+  function toggleScreen() {
+    drag.current = null;
+    setPanning(false);
+    setHover(null);
+    setExpanded((v) => !v);
+  }
+  const screenLabel = expanded
+    ? "Свернуть карту"
+    : "Развернуть карту на весь экран";
+  const ScreenIcon = expanded ? Minimize : Maximize;
   const focus = hover || current;
-  const fx = (focus.x - 495) * zoom + 495 + x,
-    fy = (focus.y - 240) * zoom + 240 + y;
+  const fx = (focus.x - center.x) * zoom + center.x + x,
+    fy = (focus.y - center.y) * zoom + center.y + y;
   const text = focus.id === "TA" ? "Татарстан" : focus.name;
   const width = Math.max(150, text.length * 11.7 + 40);
   const scaleTip = small ? 1.62 : 1;
@@ -91,8 +125,12 @@ export function AtlasMap({ regions, current, choose }) {
     35,
     Math.min(955 - width * scaleTip, fx - (width * scaleTip) / 2),
   );
-  return (
-    <section className="card map">
+  const map = (
+    <section
+      className="card map"
+      data-zoomed={level > 0 || undefined}
+      aria-label="Интерактивная карта"
+    >
       <div className="mapfilter">
         <Select
           value={metric}
@@ -105,39 +143,50 @@ export function AtlasMap({ regions, current, choose }) {
         />
       </div>
       <svg
-        className="geo"
+        className={panning ? "geo panning" : "geo"}
         viewBox="15 -16 960 528"
         aria-label="Регионы России"
         style={{
           touchAction: zoom > 1 ? "none" : "pan-y",
-          cursor: zoom > 1 ? "grab" : "auto",
+          cursor: panning ? "grabbing" : zoom > 1 ? "grab" : "auto",
         }}
         onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          moved.current = false;
+          if (!level) return;
           drag.current = {
+            id: e.pointerId,
             startX: e.clientX,
             startY: e.clientY,
             x,
             y,
-            moved: false,
           };
         }}
         onPointerMove={(e) => {
           const d = drag.current;
-          if (!d || !e.buttons || zoom === 1) return;
+          if (!d || d.id !== e.pointerId || !e.buttons) return;
           const dx = e.clientX - d.startX,
             dy = e.clientY - d.startY;
-          if (Math.hypot(dx, dy) > 4) {
-            d.moved = true;
+          if (!moved.current) {
+            if (Math.hypot(dx, dy) < 5) return;
+            moved.current = true;
             e.currentTarget.setPointerCapture(e.pointerId);
+            setPanning(true);
             setHover(null);
-            const unit = 1 / e.currentTarget.getScreenCTM().a;
-            move(zoom, d.x + dx * unit, d.y + dy * unit);
           }
+          const unit = 1 / e.currentTarget.getScreenCTM().a;
+          setView(pan(level, d.x + dx * unit, d.y + dy * unit));
+        }}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onLostPointerCapture={(e) => {
+          // A touch transfers implicit capture from the path to the SVG on first drag.
+          if (e.target === e.currentTarget) finishDrag(e);
         }}
         onPointerLeave={() => setHover(null)}
       >
         <g
-          transform={`translate(${495 + x} ${240 + y}) scale(${zoom}) translate(-495 -240)`}
+          transform={`translate(${center.x + x} ${center.y + y}) scale(${zoom}) translate(${-center.x} ${-center.y})`}
         >
           {shapes.map((s) => {
             const r = regions.find((t) => t.id === s.id);
@@ -161,7 +210,7 @@ export function AtlasMap({ regions, current, choose }) {
                 }}
                 onPointerLeave={() => setHover(null)}
                 onClick={() => {
-                  if (r && !drag.current?.moved) choose(r.id);
+                  if (r && !moved.current) choose(r.id);
                 }}
               />
             );
@@ -210,16 +259,44 @@ export function AtlasMap({ regions, current, choose }) {
           </g>
         )}
       </svg>
-      <div className="zoom">
-        {[
-          [Plus, "Приблизить", () => scale(zoom * 1.6)],
-          [Minus, "Отдалить", () => scale(zoom / 1.6)],
-          [Maximize, "Вся карта", () => scale(1)],
-        ].map(([I, t, fn]) => (
-          <button key={t} title={t} aria-label={t} onClick={fn}>
-            <I size={18} />
+      <div className="zoom" role="group" aria-label="Управление картой">
+        {level > 0 && (
+          <button
+            key="reset"
+            title="Показать всю карту"
+            aria-label="Показать всю карту"
+            onClick={() => setView(initialView)}
+          >
+            <RotateCcw size={17} />
           </button>
-        ))}
+        )}
+        <button
+          key="plus"
+          title="Приблизить"
+          aria-label="Приблизить"
+          disabled={level === levels.length - 1}
+          onClick={() => changeZoom(1)}
+        >
+          <Plus size={18} />
+        </button>
+        <button
+          key="minus"
+          title="Отдалить"
+          aria-label="Отдалить"
+          disabled={level === 0}
+          onClick={() => changeZoom(-1)}
+        >
+          <Minus size={18} />
+        </button>
+        <button
+          key="expand"
+          ref={toggleButton}
+          title={screenLabel}
+          aria-label={screenLabel}
+          onClick={toggleScreen}
+        >
+          <ScreenIcon size={18} />
+        </button>
       </div>
       <div className="legend">
         <span>
@@ -241,6 +318,21 @@ export function AtlasMap({ regions, current, choose }) {
         </span>
       </div>
     </section>
+  );
+  return expanded ? (
+    <dialog
+      className="mapScreen"
+      ref={screen}
+      aria-label="Карта регионов"
+      onCancel={(e) => {
+        e.preventDefault();
+        toggleScreen();
+      }}
+    >
+      {map}
+    </dialog>
+  ) : (
+    map
   );
 }
 

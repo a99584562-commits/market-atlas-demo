@@ -105,3 +105,24 @@ test("Добавление компании вне топ-15 не увеличи
     summary(seed, "area")[0].volume,
   );
 });
+
+import { initialView, levels, step, pan } from "./src/mapView.js";
+test("После сдвига масштабируется центр текущего вида, выбор региона его не меняет", () => {
+  const view = pan(2, 145, -70);
+  const zoomed = step(view, 1);
+  for (const axis of ["x", "y"]) {
+    const offset = (v) => v[axis] / levels[v.level];
+    assert.ok(Math.abs(offset(zoomed) - offset(view)) < 1e-10);
+    assert.ok(Math.abs(step(zoomed, -1)[axis] - view[axis]) < 1e-10);
+  }
+});
+test("Шаги масштаба обратимы, за пределы карты уйти нельзя", () => {
+  let v = initialView;
+  assert.equal(step(v, -1), v);
+  for (let i = 1; i < levels.length; i++) v = step(v, 1);
+  assert.equal(step(v, 1), v);
+  v = pan(v.level, -1e6, 1e6);
+  assert.ok(Math.abs(v.x) < 480 * levels.at(-1) && v.y < 264 * levels.at(-1));
+  for (let i = 1; i < levels.length; i++) v = step(v, -1);
+  assert.deepEqual(v, initialView);
+});
