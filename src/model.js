@@ -221,7 +221,11 @@ export function summary(data, year) {
     const { rows } = data[r.id];
     return {
       ...r,
-      volume: rows.reduce((s, x) => s + (x.role === 0 ? x[year] : 0), 0),
+      volume: rows
+        .filter((x) => x.role === 0)
+        .sort((a, b) => b[year] - a[year])
+        .slice(0, 15)
+        .reduce((s, x) => s + x[year], 0),
       count: rows.length,
       coverage: Math.round(
         (100 * rows.filter((x) => x.lpr).length) / rows.length,

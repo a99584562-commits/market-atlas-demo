@@ -1,0 +1,575 @@
+.top .wrap {
+  height: 64px;
+  flex-wrap: nowrap;
+  padding: 0;
+}
+nav {
+  margin-left: 0;
+}
+.title h1,
+.treeHead h3,
+.nodeActions,
+.treeHead,
+.devTitle,
+.companyName,
+.contactBtn,
+.tableTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.toMap {
+  width: 37px;
+  height: 37px;
+  flex: none;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.tableTools .primary {
+  height: 38px;
+  font-size: 13px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: clamp(285px, 24vw, 355px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.tree {
+  background:
+    radial-gradient(#bed7e065 0.85px, transparent 1px) 0 0/14px 14px,
+    #f6fbfb;
+}
+.treeHead,
+.devTitle {
+  height: 63px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 16px;
+}
+.treeHead h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.treeHead h3 svg {
+  color: var(--green);
+}
+.devTitle small {
+  padding: 3px 7px;
+  background: var(--tint);
+  color: var(--green);
+  border-radius: 8px;
+  margin-left: 4px;
+}
+.devList {
+  position: sticky;
+  top: 10px;
+}
+.mobileDev {
+  display: none;
+}
+.selection .search {
+  margin: 12px 15px;
+}
+.developers {
+  overflow: auto;
+  max-height: calc(100dvh - 322px);
+  min-height: 180px;
+  padding: 0 9px 10px;
+  scrollbar-width: thin;
+}
+.developers button {
+  padding: 12px 9px;
+  justify-content: start;
+  text-align: left;
+  width: 100%;
+  border-radius: 13px;
+  font-weight: 750;
+  line-height: 1.55;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.developers span {
+  min-width: 0;
+}
+.developers small,
+.contactOption small {
+  display: block;
+  font-weight: 550;
+  margin-top: 3px;
+}
+.developers button > small {
+  width: 21px;
+  text-align: center;
+  flex: none;
+}
+.developers button svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.developers button[aria-pressed="true"] {
+  background: var(--tint);
+  color: #006e60;
+}
+.developers button[aria-pressed="true"] small,
+.developers button[aria-pressed="true"] svg {
+  color: #26776b;
+}
+.developers button:hover,
+.contactBtn:hover,
+.contactOption:hover,
+.nodeActions button:hover {
+  background: #edf9f7;
+  color: var(--green);
+}
+.developers p,
+.blank {
+  padding: 24px;
+  color: var(--muted);
+}
+.blank .primary {
+  margin-top: 12px;
+}
+.tree ul {
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+.tree .trunk {
+  padding: 22px;
+}
+.twig {
+  position: relative;
+  --indent: 45px;
+  --anchor: 39px;
+}
+.twig .twig {
+  padding-top: 14px;
+  margin-left: var(--indent);
+}
+.twig .twig:before,
+.twig .twig:after {
+  content: "";
+  position: absolute;
+  left: calc(var(--indent) * -0.55);
+  border-left: 2px solid #8ccdc1;
+  top: 0;
+}
+.twig .twig:before {
+  width: calc(var(--indent) * 0.55);
+  height: calc(var(--anchor) + 14px);
+  border-bottom: 2px solid #8ccdc1;
+  border-bottom-left-radius: 14px;
+}
+.twig .twig:not(:last-child):after {
+  bottom: 0;
+}
+.node {
+  position: relative;
+  border: 1px solid #dce8e9;
+  box-shadow: 0 3px 7px #174c5006;
+  background: white;
+  border-radius: 17px;
+  overflow: hidden;
+}
+.trunk > .twig > .node {
+  border-color: #7fd2c2;
+  box-shadow: 0 4px 13px #12997a0c;
+}
+.nodeBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+}
+.companyName,
+.contactBtn,
+.contactOption {
+  text-align: left;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.companyName i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  background: var(--bg);
+  color: var(--color);
+  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+}
+.companyName small,
+.contactBtn small {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.4;
+  margin-bottom: 3px;
+}
+.companyName small {
+  color: var(--color);
+  font-weight: 750;
+}
+.companyName strong {
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+.companyName strong svg {
+  vertical-align: middle;
+  margin-left: 4px;
+  color: #91a7af;
+}
+.contactBtn {
+  border-radius: 12px;
+  background: #f6f9fb;
+  padding: 8px 11px;
+  font-size: 13px;
+}
+.contactBtn svg {
+  color: #69838e;
+}
+.contactBtn svg:last-child,
+.contactOption svg:last-child {
+  margin-left: auto;
+}
+.contactBtn.missing {
+  color: var(--green);
+  background: #effaf7;
+}
+.contactBtn.missing svg {
+  color: var(--green);
+}
+.detach {
+  height: 30px;
+  width: 30px;
+  color: #8398a4;
+  border-radius: 9px;
+}
+.detach:hover,
+.error {
+  background: #fff2ef;
+  color: #bc4939;
+}
+.nodeActions {
+  min-height: 38px;
+  padding: 4px 10px;
+  border-top: 1px solid #eef2f4;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.nodeActions button {
+  font-size: 12px;
+  font-weight: 700;
+  gap: 4px;
+  padding: 6px 9px;
+  border-radius: 8px;
+}
+.collapse {
+  margin-right: auto;
+  color: #607987;
+}
+.contactOption {
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  width: 100%;
+  margin-bottom: 8px;
+  gap: 10px;
+}
+.contactOption.picked {
+  border-color: #45b4a1;
+  background: #edf9f6;
+  color: #08776b;
+}
+.contactFields {
+  margin: 17px 0;
+}
+.chooseCompany .partner small {
+  margin: 4px 0 0;
+  display: block;
+}
+.chooseCompany .partner {
+  overflow-wrap: anywhere;
+}
+.chooseCompany .search {
+  margin-top: 20px;
+}
+.chooseCompany p,
+.error {
+  font-size: 13px;
+  color: var(--muted);
+}
+.error {
+  color: #bc4939;
+  padding: 12px;
+  border-radius: 12px;
+}
+form > .link {
+  margin: 20px 0;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+.danger,
+.danger:hover {
+  background: #c64f3c;
+}
+article h2,
+article h3,
+article p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1150px) {
+  .workspace {
+    gap: 12px;
+    grid-template-columns: 265px minmax(0, 1fr);
+  }
+  .twig {
+    --indent: 30px;
+  }
+  .tree .trunk {
+    padding: 14px;
+  }
+  .nodeBody {
+    padding: 10px;
+    gap: 6px;
+  }
+  .companyName strong {
+    font-size: 14px;
+  }
+  .contactBtn {
+    font-size: 12px;
+    padding: 7px;
+    gap: 6px;
+  }
+  .companyName i {
+    height: 34px;
+    width: 34px;
+  }
+  .tableTools {
+    flex: 1;
+    justify-content: end;
+  }
+  .tabbar {
+    flex-wrap: wrap;
+  }
+  .tableTools .search {
+    max-width: 245px;
+  }
+}
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .devList {
+    position: static;
+  }
+  .mobileDev {
+    display: flex;
+    width: calc(100% - 28px);
+    margin: 0 14px 13px;
+    padding: 12px;
+    background: #eef9f7;
+    border-radius: 11px;
+    color: #07695e;
+    justify-content: space-between;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .devTitle {
+    height: 52px;
+    border: 0;
+    padding: 0 16px;
+  }
+  .selection {
+    display: none;
+  }
+  .expanded .selection {
+    display: block;
+  }
+  .developers {
+    max-height: 315px;
+  }
+  .treeHead {
+    height: 55px;
+  }
+  .treeHead h3 {
+    font-size: 15px;
+  }
+  .tableTools {
+    flex-basis: 100%;
+    justify-content: start;
+  }
+  .tabs {
+    height: 48px;
+  }
+  .tabbar {
+    padding-block: 10px;
+  }
+  .tableTools .primary {
+    margin-left: auto;
+    flex: none;
+  }
+}
+@media (max-width: 760px) {
+  .top .wrap {
+    height: 56px;
+    gap: 10px;
+  }
+  nav {
+    order: 0;
+    height: 100%;
+    gap: 15px;
+    justify-content: start;
+  }
+  .demo {
+    font-size: 0;
+    gap: 0;
+    padding: 8px;
+  }
+  .demo svg {
+    width: 17px;
+    height: 17px;
+  }
+  nav button {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .title h1 {
+    width: 100%;
+    font-size: 23px;
+  }
+  .tableTools {
+    gap: 5px;
+  }
+  .tableTools .primary {
+    font-size: 12px;
+    height: 38px;
+    padding: 0 10px;
+  }
+  .tableTools .search input::placeholder {
+    font-size: 12px;
+  }
+  .tableTools .search {
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .treeHead {
+    padding: 0 13px;
+  }
+  .tree .trunk {
+    padding: 11px;
+  }
+  .twig {
+    --indent: 20px;
+    --anchor: 31px;
+  }
+  .twig .twig {
+    padding-top: 11px;
+  }
+  .nodeBody {
+    grid-template-columns: 1fr 30px;
+    padding: 10px;
+    gap: 9px;
+  }
+  .contactBtn {
+    grid-column: span 2;
+    min-height: 43px;
+    gap: 9px;
+  }
+  .detach {
+    grid-area: 1/2;
+  }
+  .companyName i {
+    width: 35px;
+    height: 35px;
+  }
+  .nodeActions {
+    padding: 5px;
+    gap: 0;
+  }
+  .nodeActions button {
+    font-size: 11px;
+    padding: 7px 5px;
+  }
+  .collapse {
+    font-size: 0 !important;
+    gap: 0 !important;
+  }
+  .collapse svg {
+    width: 19px;
+    height: 19px;
+  }
+  .companyName small,
+  .contactBtn small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 430px) {
+  nav {
+    gap: 12px;
+    justify-content: space-between;
+  }
+  nav button svg {
+    display: none;
+  }
+  .tableTools .primary {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+}
+@media (max-width: 365px) {
+  nav {
+    gap: 7px;
+  }
+  nav button {
+    font-size: 11px;
+  }
+  .treeHead h3 {
+    font-size: 13px;
+  }
+  .treeHead .link {
+    font-size: 11px;
+  }
+  .nodeActions button {
+    font-size: 10px;
+    padding-inline: 3px;
+  }
+  .nodeActions button svg {
+    width: 12px;
+  }
+  .tree .trunk {
+    padding: 8px;
+  }
+  .twig {
+    --indent: 16px;
+  }
+}
+.hint {
+  color: #607987;
+  line-height: 1.55;
+  font-size: 13px;
+}
+.contacts label small {
+  display: block;
+  margin: 5px 0 0 4px;
+}
+form > .primary.full:last-child {
+  position: sticky;
+  bottom: 12px;
+  box-shadow:
+    0 6px 12px #1647381f,
+    0 13px 0 white;
+}
+form > .primary.full:last-child:disabled {
+  opacity: 1;
+  background: #e6eeef;
+  color: #627980;
+}

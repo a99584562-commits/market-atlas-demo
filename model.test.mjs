@@ -39,3 +39,69 @@ test("Суммы по каждому году учитывают только з
       assert.ok(r.coverage > 0 && r.coverage <= 100);
     }
 });
+import {
+  seed,
+  toTree,
+  attach,
+  detach,
+  directory,
+  eligible,
+  withContact,
+} from "./src/relations.js";
+test("Переход со старых данных сохраняет подрядчика и разделяет поставщиков по застройщикам", () => {
+  const original = defaults.TA;
+  const scoped = toTree(original);
+  assert.equal(toTree(scoped), scoped);
+  const contractor = original.rows.find((x) => x.role === 1);
+  const roots = original.links
+    .filter((l) => l.to === contractor.id)
+    .map((l) => l.from);
+  assert.ok(roots.length > 1);
+  const supplier = original.links.find((l) => l.from === contractor.id).to;
+  const updated = detach(scoped, roots[0], contractor.id, supplier);
+  assert.ok(eligible(updated, roots[0], contractor.id, supplier));
+  assert.ok(!eligible(updated, roots[1], contractor.id, supplier));
+  assert.ok(!eligible(updated, roots[0], roots[0], contractor.id));
+  const unbound = detach(scoped, roots[0], roots[0], contractor.id);
+  assert.ok(
+    !unbound.links.some((l) => l.root === roots[0] && l.from === contractor.id),
+  );
+  assert.ok(!eligible(unbound, roots[1], contractor.id, supplier));
+  assert.equal(scoped.rows.length, unbound.rows.length);
+  const restored = attach(unbound, roots[0], roots[0], contractor);
+  assert.ok(!eligible(restored, roots[0], roots[0], contractor.id));
+  assert.equal(attach(restored, roots[0], roots[0], contractor), restored);
+});
+test("ЛПР сохраняется в контактах компании после снятия назначения, удаления ветки и добавления в другой регион", () => {
+  const developer = seed.TA.rows[0];
+  const created = withContact(developer, {
+    name: "Демо Контакт",
+    post: "Директор",
+  });
+  const cleared = withContact(created, null);
+  assert.equal(cleared.lpr, "");
+  assert.ok(cleared.contacts.some((c) => c.name === developer.lpr));
+  const state = { ...seed.TA, rows: [cleared, ...seed.TA.rows.slice(1)] };
+  const result = detach(state, developer.id, null, developer.id);
+  assert.ok(!result.links.some((l) => l.root === developer.id));
+  const data = { ...seed, TA: result };
+  for (const code of ["TA", "SVE"]) {
+    const found = directory(data, code, 0).find((x) => x.id === developer.id);
+    assert.ok(found.contacts.some((c) => c.name === "Демо Контакт"));
+    assert.equal(
+      new Set(found.contacts.map((c) => c.name)).size,
+      found.contacts.length,
+    );
+  }
+  const restored = attach(result, null, null, cleared);
+  assert.equal(restored.archived.length, 0);
+  assert.equal(restored.rows.length, seed.TA.rows.length);
+});
+test("Добавление компании вне топ-15 не увеличивает объём рейтинга", () => {
+  const extra = { ...seed.TA.rows[0], area: 3, id: "extra" };
+  const data = { ...seed, TA: attach(seed.TA, null, null, extra) };
+  assert.equal(
+    summary(data, "area")[0].volume,
+    summary(seed, "area")[0].volume,
+  );
+});

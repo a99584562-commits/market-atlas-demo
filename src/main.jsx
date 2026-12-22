@@ -18,27 +18,26 @@ import {
   RefreshCw,
   Pencil,
   Info,
-  ArrowRight,
   CalendarCheck2,
 } from "lucide-react";
-import {
-  regions,
-  defaults,
-  methods,
-  roles,
-  plural,
-  summary,
-  mln,
-  format,
-} from "./model";
-import { AtlasMap, Year, Summary, roleIcons, Select } from "./Map";
-import logo from "../atlas.svg";
+import { regions, methods, roles, plural, summary, mln, format } from "./model";
+import { AtlasMap, Year, Summary, roleIcons } from "./Map";
+import { Tree, AddCompany, Assign } from "./Tree";
+import { seed, toTree, directory, attach, detach } from "./relations";
+import "./tree.css";
+
 const storage = "market-atlas.v1";
 const initial = () => {
   try {
-    return { ...defaults, ...JSON.parse(localStorage.getItem(storage)) };
+    const overrides = JSON.parse(localStorage.getItem(storage)) || {};
+    return {
+      ...seed,
+      ...Object.fromEntries(
+        Object.entries(overrides).map(([k, v]) => [k, toTree(v)]),
+      ),
+    };
   } catch {
-    return defaults;
+    return seed;
   }
 };
 const lower = (t) => t.toLowerCase().replaceAll("ё", "е");
@@ -56,7 +55,7 @@ const initials = (x) =>
 const tabs = [
   ["Регионы", Map],
   ["Компании", Building2],
-  ["Связи", Network],
+  ["Дерево связей", Network],
 ];
 function SearchBox({ value, set, placeholder }) {
   return (
@@ -159,7 +158,7 @@ function Tag({ row }) {
     </span>
   );
 }
-function Companies({ rows, year, role, setRole, open }) {
+function Companies({ rows, year, role, setRole, open, add }) {
   const [q, set] = useState("");
   useEffect(() => set(""), [role]);
   const filtered = rows
@@ -183,14 +182,28 @@ function Companies({ rows, year, role, setRole, open }) {
                 set("");
               }}
             >
-              {i === 0 ? "Топ-15 застройщиков" : t}
+              {i === 0 && filtered.length === 15 && !role
+                ? "Топ-15 застройщиков"
+                : t}
               {i !== 0 && (
                 <small>{rows.filter((x) => x.role === i).length}</small>
               )}
             </button>
           ))}
         </div>
-        <SearchBox value={q} set={set} placeholder="Компания, город или ЛПР" />
+        <div className="tableTools">
+          <SearchBox
+            value={q}
+            set={set}
+            placeholder="Компания, город или ЛПР"
+          />
+          {!role && (
+            <button className="primary" onClick={add}>
+              <Plus size={16} />
+              Застройщик
+            </button>
+          )}
+        </div>
       </div>
       <div className="grid head">
         <span>№</span>
@@ -252,85 +265,6 @@ function Companies({ rows, year, role, setRole, open }) {
     </section>
   );
 }
-function SupplyChain({ rows, links, open }) {
-  const devs = rows.filter((x) => x.role === 0);
-  const [id, choose] = useState(devs[0].id);
-  const get = (id) => rows.find((x) => x.id === id);
-  const destinations = (id) =>
-    links.filter((l) => l.from === id).map((l) => get(l.to));
-  const first = destinations(id);
-  const branches = first.flatMap((a) =>
-    a.role === 2 ? [[null, a]] : destinations(a.id).map((b) => [a, b]),
-  );
-  const node = (r) => (
-    <button onClick={() => open(r)}>
-      <small>{roles[r.role]}</small>
-      <Tag row={r} />
-    </button>
-  );
-  return (
-    <section className="card flow">
-      <div className="tabbar">
-        <h3>Схема закупок</h3>
-        <Select
-          value={id}
-          onChange={choose}
-          options={Object.fromEntries(devs.map((r) => [r.id, r.name]))}
-          label="Застройщик"
-        />
-      </div>
-      <div className="chain">
-        {node(get(id))}
-        <div className="branches">
-          {branches.map(([a, b]) => (
-            <div key={(a?.id || "direct") + b.id} className="branch">
-              {a ? node(a) : <span>Прямая поставка</span>}
-              {node(b)}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-function Connections({ rows, links, open, add }) {
-  const [q, set] = useState("");
-  const get = (id) => rows.find((x) => x.id === id);
-  const list = links.filter((l) =>
-    match(get(l.from).name + " " + get(l.to).name + " " + l.kind, q),
-  );
-  return (
-    <>
-      <SupplyChain {...{ rows, links, open }} />
-      <section className="card table">
-        <div className="tabbar">
-          <SearchBox value={q} set={set} placeholder="Поиск по связям" />
-          <button className="primary" onClick={() => add()}>
-            <Plus size={17} />
-            Добавить связь
-          </button>
-        </div>
-        {list.map((l) => (
-          <div className="connection" key={l.from + l.to}>
-            <button onClick={() => open(get(l.from))}>
-              <Tag row={get(l.from)} />
-              <small>{roles[get(l.from).role]}</small>
-            </button>
-            <div>
-              <span>{l.kind}</span>
-              <ArrowRight size={18} />
-            </div>
-            <button onClick={() => open(get(l.to))}>
-              <Tag row={get(l.to)} />
-              <small>{roles[get(l.to).role]}</small>
-            </button>
-          </div>
-        ))}
-        {!list.length && <p className="empty">Связей по запросу нет</p>}
-      </section>
-    </>
-  );
-}
 function Drawer({ title, back, close, children }) {
   const dialog = useRef();
   useEffect(() => {
@@ -385,14 +319,25 @@ function Profile({
   links,
   open,
   edit,
-  add,
+  tree,
+  assign,
+  data,
   change,
   year,
   verify,
 }) {
-  const partners = links.filter((l) => l.from === row.id || l.to === row.id);
+  const partners = links
+    .filter((l) => l.from === row.id || l.to === row.id)
+    .filter(
+      (l, i, a) => a.findIndex((k) => l.from === k.from && l.to === k.to) === i,
+    );
+  const roots = [
+    ...new Set(
+      links.filter((l) => l.to === row.id && l.root).map((l) => l.root),
+    ),
+  ];
   const others = regions.filter(
-    (x) => x.id !== r.id && defaults[x.id].rows.some((a) => a.id === row.id),
+    (x) => x.id !== r.id && data[x.id].rows.some((a) => a.id === row.id),
   );
   return (
     <>
@@ -425,20 +370,29 @@ function Profile({
                 ]),
         ]}
       />
-      <h3>Лицо, принимающее решение</h3>
+      <div className="sub">
+        <h3>ЛПР компании</h3>
+        <button className="link" onClick={assign}>
+          {row.lpr ? "Изменить" : "Назначить"}
+        </button>
+      </div>
       <div className="person">
         <i>{initials(row.lpr) || "?"}</i>
         <div>
           <b>{row.lpr || "ЛПР не указан"}</b>
-          <small>{row.post}</small>
+          <small>{row.lpr && row.post}</small>
         </div>
       </div>
       <div className="sub">
         <h3>Связи · {partners.length}</h3>
-        <button className="link" onClick={add}>
-          <Plus size={15} />
-          Добавить
-        </button>
+        {(!row.role || roots.length > 0) && (
+          <button
+            className="link"
+            onClick={() => tree(!row.role ? row.id : roots[0])}
+          >
+            <Network size={16} />В дерево
+          </button>
+        )}
       </div>
       {partners.map((l) => {
         const p = rows.find(
@@ -488,8 +442,7 @@ function Profile({
 function Edit({ row, save, cancel }) {
   const fields = {
     city: "Города присутствия",
-    lpr: "ФИО ЛПР",
-    post: "Должность",
+
     ...(row.role === 0
       ? {
           method: "Способ закупки",
@@ -531,7 +484,7 @@ function Edit({ row, save, cancel }) {
               type={["prev", "area"].includes(k) ? "number" : "text"}
               min="0"
               max={100000000}
-              required={k !== "lpr"}
+              required={k === "city"}
               maxLength={100}
               defaultValue={row[k]}
             />
@@ -542,65 +495,6 @@ function Edit({ row, save, cancel }) {
       <button type="button" className="secondary full" onClick={cancel}>
         Отмена
       </button>
-    </form>
-  );
-}
-function NewLink({ rows, links, row, save }) {
-  const [a, setA] = useState(row?.id || rows[0].id);
-  const from = rows.find((x) => x.id === a);
-  const available = rows.filter(
-    (x) =>
-      x.role !== from.role &&
-      !links.some(
-        (l) => [l.from, l.to].includes(x.id) && [l.from, l.to].includes(a),
-      ),
-  );
-  const [target, setTarget] = useState("");
-  const to = available.find((x) => x.id === target) || available[0];
-  const pair = [from, to].filter(Boolean).sort((x, y) => x.role - y.role);
-  const kind =
-    to &&
-    ["", "Подряд", "Прямая поставка", "Комплектация"][from.role + to.role];
-  const options = (arr) =>
-    arr.map((x) => (
-      <option key={x.id} value={x.id}>
-        {x.name} · {roles[x.role]}
-      </option>
-    ));
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        save({ from: pair[0].id, to: pair[1].id, kind });
-      }}
-    >
-      <label>
-        Компания
-        <select
-          disabled={!!row}
-          value={a}
-          onChange={(e) => setA(e.target.value)}
-        >
-          {options(rows)}
-        </select>
-      </label>
-      <label>
-        С кем сотрудничает
-        <select
-          value={to?.id || ""}
-          onChange={(e) => setTarget(e.target.value)}
-        >
-          {options(available)}
-        </select>
-      </label>
-      {to ? (
-        <>
-          <Facts values={[[kind, pair.map((x) => x.name).join(" → ")]]} />
-          <button className="primary full">Сохранить связь</button>
-        </>
-      ) : (
-        <p>Все доступные партнёры уже связаны.</p>
-      )}
     </form>
   );
 }
@@ -639,11 +533,12 @@ function RegionList({ regions, choose }) {
     </section>
   );
 }
+const restored = history.state?.regionView || {};
 function App() {
   const [data, setData] = useState(initial);
-  const [region, select] = useState("TA"),
-    [year, setYear] = useState("area"),
-    [page, setPage] = useState(0),
+  const [region, select] = useState(restored.region || "TA"),
+    [year, setYear] = useState(restored.year || "area"),
+    [page, setPage] = useState(restored.page || 0),
     [list, setList] = useState(false),
     [role, setRole] = useState(0);
   const [stack, setStack] = useState([]),
@@ -651,11 +546,72 @@ function App() {
   const stats = summary(data, year);
   const current = stats.find((x) => x.id === region);
   const { rows, links, owner } = data[region];
-  const { view, id } = stack.at(-1) || {};
+  const { view, id, parent, targetRole } = stack.at(-1) || {};
+  const [picked, setPicked] = useState(restored.root || null);
+  const devs = rows
+    .filter((x) => x.role === 0)
+    .sort((a, b) => b[year] - a[year]);
+  const root = devs.find((x) => x.id === picked)?.id || devs[0]?.id;
+  useEffect(() => {
+    history.replaceState({ regionView: { page, region, year, root } }, "");
+    if (page === 2 && root !== picked) setPicked(root);
+  }, [page, region, year, root, picked]);
+  useEffect(() => {
+    function restore(event) {
+      const v = event.state?.regionView;
+      if (!v) return;
+      setStack([]);
+      setPage(v.page);
+      select(v.region);
+      setYear(v.year);
+      setPicked(v.root);
+      setList(false);
+      setRole(0);
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  const add = (targetRole, parent = null) => {
+    setToast("");
+    setStack((s) => [...s, { view: "add", targetRole, parent }]);
+  };
+  const remove = (item, parent) => {
+    setToast("");
+    setStack((s) => [...s, { view: "remove", id: item.id, parent }]);
+  };
+  const assign = (r) => push("assign", r.id);
+  function showTree(id) {
+    navigate(2);
+    setPicked(id);
+  }
+  function enter(r) {
+    choose(r);
+    showTree(null);
+  }
+  function addItem(company) {
+    const result = attach(data[region], root, parent, {
+      ...company,
+      checked: today(),
+    });
+    update(result, "Компания добавлена");
+    if (!parent) showTree(company.id);
+    else back();
+  }
+  function drop() {
+    update(
+      detach(data[region], root, parent, id),
+      "Связь убрана. Компания сохранена в справочнике",
+    );
+    if (!parent) setPicked(null);
+    back();
+  }
   const row = rows.find((x) => x.id === id);
   const table = useRef(),
     timer = useRef();
-  const push = (view, id) => setStack((s) => [...s, { view, id }]);
+  const push = (view, id) => {
+    setToast("");
+    setStack((s) => [...s, { view, id }]);
+  };
   const close = () => setStack([]);
   const back = () => setStack(stack.slice(0, -1));
   const open = (r) => push("company", r.id);
@@ -672,7 +628,7 @@ function App() {
         storage,
         JSON.stringify(
           Object.fromEntries(
-            Object.entries(next).filter(([k, v]) => v !== defaults[k]),
+            Object.entries(next).filter(([k, v]) => v !== seed[k]),
           ),
         ),
       );
@@ -691,6 +647,7 @@ function App() {
   }
   function navigate(p) {
     close();
+    if (p === 2 && page !== 2) history.pushState(null, "");
     setPage(p);
     setList(false);
     setRole(0);
@@ -698,6 +655,7 @@ function App() {
   }
   function choose(r) {
     select(r);
+    setPicked(null);
     setRole(0);
     if (list) window.scrollTo(0, 0);
     setList(false);
@@ -705,6 +663,7 @@ function App() {
   function go(i) {
     close();
     setRole(i);
+    if (page === 2) setPage(1);
     requestAnimationFrame(() =>
       table.current.scrollIntoView({
         block: "start",
@@ -719,10 +678,6 @@ function App() {
     <>
       <header className="top">
         <div className="wrap">
-          <button className="logo" onClick={() => navigate(0)}>
-            <img src={logo} alt="" />
-            Атлас
-          </button>
           <nav>
             {tabs.map(([t, I], i) => (
               <button
@@ -735,26 +690,45 @@ function App() {
               </button>
             ))}
           </nav>
-          <button className="demo" onClick={() => push("info")}>
+          <button
+            aria-label="Деморежим"
+            className="demo"
+            onClick={() => push("info")}
+          >
             <Info size={15} />
             Деморежим
           </button>
-          <div className="avatar" title="Анна Смирнова">
-            АС
-          </div>
         </div>
       </header>
       <main className="wrap">
         <div className="title">
           <h1>
-            {["Карта регионов", "Компании региона", "Связи компаний"][page]}
+            {page === 2 ? (
+              <>
+                <button
+                  className="toMap"
+                  title="К карте"
+                  aria-label="К карте"
+                  onClick={() => navigate(0)}
+                >
+                  <ArrowLeft size={20} />
+                </button>
+                {current.name}
+              </>
+            ) : (
+              ["Карта регионов", "Компании региона"][page]
+            )}
             {!page && <sup>{stats.length}</sup>}
           </h1>
           <div className="tools">
             {!list && (
-              <Picker current={current} regions={stats} choose={choose} />
+              <Picker
+                current={current}
+                regions={stats}
+                choose={page === 1 ? choose : enter}
+              />
             )}
-            {page !== 2 && <Year year={year} setYear={setYear} />}
+            <Year year={year} setYear={setYear} />
             {!page && (
               <div className="switch">
                 {[
@@ -777,24 +751,30 @@ function App() {
         </div>
         {overview && (
           <div className="hero">
-            <AtlasMap current={current} regions={stats} choose={choose} />
+            <AtlasMap
+              current={current}
+              regions={stats}
+              choose={page === 1 ? choose : enter}
+            />
             <Summary
               current={current}
               rows={rows}
-              open={() => push("region")}
-              go={go}
+              open={() => showTree(null)}
+              go={(i) => (i ? go(i) : showTree(null))}
             />
           </div>
         )}
         {list ? (
-          <RegionList regions={stats} choose={choose} />
+          <RegionList regions={stats} choose={page === 1 ? choose : enter} />
         ) : page === 2 ? (
-          <Connections
+          <Tree
             key={region}
-            links={links}
-            rows={rows}
-            open={open}
-            add={() => push("link")}
+            {...{ rows, links, year, root, open, assign, add, remove }}
+            choose={(id) => {
+              setPicked(id);
+              window.scrollTo(0, 0);
+            }}
+            info={() => push("region")}
           />
         ) : (
           <div className="tableanchor" ref={table}>
@@ -804,7 +784,8 @@ function App() {
               year={year}
               role={role}
               setRole={setRole}
-              open={open}
+              open={(r) => (r.role === 0 ? showTree(r.id) : open(r))}
+              add={() => add(0)}
             />
           </div>
         )}
@@ -819,7 +800,9 @@ function App() {
             {
               company: "Карточка компании",
               edit: "Редактирование",
-              link: "Новая связь",
+              add: "Компании",
+              assign: "Выбор ЛПР",
+              remove: "Отвязать компанию",
               region: "Карточка региона",
               info: "О демо",
               reset: "Сброс изменений",
@@ -892,10 +875,11 @@ function App() {
           )}
           {view === "company" && (
             <Profile
-              {...{ row, rows, links, open, year }}
+              {...{ row, rows, links, open, year, data }}
               r={current}
               edit={() => push("edit", id)}
-              add={() => push("link", id)}
+              assign={() => assign(row)}
+              tree={showTree}
               verify={() => save(row)}
               change={(r) => {
                 choose(r);
@@ -913,27 +897,68 @@ function App() {
               }}
             />
           )}
-          {view === "link" && (
-            <NewLink
-              {...{ row, rows, links }}
-              save={(l) => {
-                update({ links: [l, ...links] }, "Связь добавлена");
+          {view === "add" && (
+            <AddCompany
+              data={data}
+              region={current}
+              root={root}
+              parent={parent}
+              role={targetRole}
+              save={addItem}
+            />
+          )}
+          {view === "assign" && (
+            <Assign
+              row={row}
+              contacts={
+                directory(data, region, row.role).find((x) => x.id === id)
+                  .contacts
+              }
+              save={(r) => {
+                save(r);
                 back();
               }}
             />
           )}
+          {view === "remove" && (
+            <>
+              <h2>{row.name}</h2>
+              <p>
+                {parent
+                  ? "Убрать связь с компанией «" +
+                    rows.find((x) => x.id === parent).name +
+                    "» в дереве «" +
+                    devs.find((x) => x.id === root).name +
+                    "»?"
+                  : "Убрать застройщика вместе с его ветками из региона «" +
+                    current.name +
+                    "»?"}
+              </p>
+              <p>
+                Карточки компаний и контакты сохранятся. Остальные деревья
+                останутся без изменений.
+              </p>
+              <button className="primary full danger" onClick={drop}>
+                Отвязать
+              </button>
+              <button className="secondary full" onClick={back}>
+                Отмена
+              </button>
+            </>
+          )}
           {view === "info" && (
             <>
-              <h2>Атлас регионов</h2>
+              <h2>Карта регионов</h2>
               <p>
                 Демонстрация приложения для Битрикс24. Все организации,
                 контакты, показатели и связи вымышлены. Карта показывает данные
                 по {stats.length} регионам. Объём жилья рассчитан по 15
-                застройщикам каждого региона.
+                крупнейшим застройщикам каждого региона.
               </p>
               <p>
-                Откройте регион, выберите компанию и добавьте связь с партнёром.
-                Для общих компаний можно переключать регионы прямо в карточке.
+                Нажмите на регион и выберите застройщика. В каждой ветке можно
+                добавлять компании и назначать ЛПР. Для общих компаний можно
+                переключать регионы прямо в карточке.
               </p>
               <p>
                 Изменения остаются в этом браузере. Рабочая CRM не подключена.
@@ -954,7 +979,8 @@ function App() {
                   try {
                     localStorage.removeItem(storage);
                   } catch {}
-                  setData(defaults);
+                  setData(seed);
+                  setPicked(null);
                   close();
                   notify("Исходные данные восстановлены");
                 }}

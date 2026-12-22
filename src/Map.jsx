@@ -144,6 +144,7 @@ export function AtlasMap({ regions, current, choose }) {
             return (
               <path
                 key={s.id}
+                data-region={s.id}
                 d={s.d}
                 className={r ? "land" : ""}
                 fill={current.id === s.id ? "#ff8b45" : r ? fill(r) : "#dae5ea"}
@@ -342,7 +343,7 @@ export function Summary({ current: r, rows, open, go }) {
           );
         })}
         <button className="primary full" onClick={open}>
-          Карточка региона
+          Выбрать застройщика
           <ArrowUpRight size={18} />
         </button>
       </div>
