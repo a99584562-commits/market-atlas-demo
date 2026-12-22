@@ -13,7 +13,7 @@ import {
   ChartNoAxesColumn,
 } from "lucide-react";
 import { shapes, mln, plural } from "./model";
-const colors = ["#c5f1e7", "#86decc", "#45c4af", "#1ba392", "#08786f"];
+const colors = [1, 2, 3, 4, 5].map((level) => `var(--map-${level})`);
 const layers = {
   volume: ["Сдано жилья", [1, 2, 3, 4], (n) => mln(n)],
   count: ["Компании", [32, 35, 38, 42], (n) => n + " комп."],
@@ -147,8 +147,14 @@ export function AtlasMap({ regions, current, choose }) {
                 data-region={s.id}
                 d={s.d}
                 className={r ? "land" : ""}
-                fill={current.id === s.id ? "#ff8b45" : r ? fill(r) : "#dae5ea"}
-                stroke="white"
+                fill={
+                  current.id === s.id
+                    ? "#ff8b45"
+                    : r
+                      ? fill(r)
+                      : "var(--map-empty)"
+                }
+                stroke="var(--map-border)"
                 strokeWidth={1.45 / Math.sqrt(zoom)}
                 onPointerEnter={(e) => {
                   if (e.pointerType === "mouse") setHover(r || s);
@@ -176,9 +182,9 @@ export function AtlasMap({ regions, current, choose }) {
               transform={`translate(${tx} ${ty}) scale(${scaleTip})`}
               className="maptag"
             >
-              <rect width={width} height="62" rx="13" fill="#142e3c" />
+              <rect width={width} height="62" rx="13" fill="var(--map-label)" />
               <path
-                fill="#142e3c"
+                fill="var(--map-label)"
                 d={`M${(fx - tx) / scaleTip - 8} ${below ? 1 : 61} l8 ${below ? -9 : 9} l8 ${below ? 9 : -9}`}
               />
               <text
@@ -254,7 +260,7 @@ export function City() {
             y="2"
             width="4.3"
             height="5.6"
-            fill="#edfdf9"
+            fill="var(--window, #edfdf9)"
             opacity=".69"
           />
         </pattern>
@@ -264,13 +270,28 @@ export function City() {
           height="6"
           patternUnits="userSpaceOnUse"
         >
-          <path d="M1 0v6" stroke="#defaf5" strokeWidth="2" />
+          <path d="M1 0v6" stroke="var(--stripe, #defaf5)" strokeWidth="2" />
         </pattern>
       </defs>
-      <circle cx="301" cy="61" r="36" fill="#ffcf93" />
+      <circle className="sunDisc" cx="301" cy="61" r="36" fill="#ffcf93" />
+      <g className="nightSky" fill="#ffefc7">
+        <path d="M296 17a19 19 0 1 0 23 25 21 21 0 0 1-23-25Z" />
+        {[
+          [189, 18],
+          [267, 27],
+          [335, 24],
+          [346, 12],
+          [327, 46],
+          [253, 9],
+          [213, 7],
+          [306, 9],
+        ].map(([x, y]) => (
+          <circle key={x} cx={x} cy={y} r={x % 2 ? 1.1 : 0.7} />
+        ))}
+      </g>
       <path
         d="M0 94H92V81h17V69h20v19h15V71h14V54h17v24h15V42h19v50h9V66h51v-9h56V45h26v29h9v54H0"
-        fill="#b9e8e2"
+        fill="var(--skyline, #b9e8e2)"
       />
       <g stroke="#479c97" strokeWidth="1.25" fill="none">
         <path d="M227 110V29h5v82m-5-81 4-16 4 16m-51 0h75v4h-75zM184 30l47-16 27 16m-56 4v17m-2 0q1 6 4 0M247 34v6h10v-6" />
@@ -290,7 +311,10 @@ export function City() {
         [342, 88, 25, "#4eafa7"],
       ].map(([x, y, w, c], i) => (
         <g key={i}>
-          <path d={`M${x} 128V${y}h${w}V128`} fill={c} />
+          <path
+            d={`M${x} 128V${y}h${w}V128`}
+            fill={`var(--tower-${i % 3}, ${c})`}
+          />
           <rect
             x={x + 3}
             y={y + 4}
@@ -298,7 +322,7 @@ export function City() {
             height={124 - y}
             fill={i % 3 ? "url(#win)" : "url(#stripes)"}
           />
-          <path d={`M${x + w} ${y}l9 5V128h-9`} fill="#408f92" />
+          <path d={`M${x + w} ${y}l9 5V128h-9`} fill="var(--side, #408f92)" />
         </g>
       ))}
       <path
@@ -309,7 +333,7 @@ export function City() {
       />
       <path
         d="M0 128v-9q14-18 25-2 8-23 23-5 15-12 25 7 16-28 33-5 12-10 21 3 12-18 22 0 16-11 24 11m136 0q3-19 18-14 3-15 17-11 7-11 16-7v32"
-        fill="#4aad98"
+        fill="var(--trees, #4aad98)"
       />
     </svg>
   );

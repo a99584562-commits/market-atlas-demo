@@ -23,7 +23,7 @@ nav {
   height: 37px;
   flex: none;
   border-radius: 12px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
 }
 .tableTools .primary {
@@ -44,7 +44,7 @@ nav {
 .treeHead,
 .devTitle {
   height: 63px;
-  background: white;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
   justify-content: space-between;
   padding: 0 20px;
@@ -112,17 +112,17 @@ nav {
 }
 .developers button[aria-pressed="true"] {
   background: var(--tint);
-  color: #006e60;
+  color: var(--selected, #006e60);
 }
 .developers button[aria-pressed="true"] small,
 .developers button[aria-pressed="true"] svg {
-  color: #26776b;
+  color: var(--selected-muted, #26776b);
 }
 .developers button:hover,
 .contactBtn:hover,
 .contactOption:hover,
 .nodeActions button:hover {
-  background: #edf9f7;
+  background: var(--hover, #edf9f7);
   color: var(--green);
 }
 .developers p,
@@ -155,13 +155,13 @@ nav {
   content: "";
   position: absolute;
   left: calc(var(--indent) * -0.55);
-  border-left: 2px solid #8ccdc1;
+  border-left: 2px solid var(--branch, #8ccdc1);
   top: 0;
 }
 .twig .twig:before {
   width: calc(var(--indent) * 0.55);
   height: calc(var(--anchor) + 14px);
-  border-bottom: 2px solid #8ccdc1;
+  border-bottom: 2px solid var(--branch, #8ccdc1);
   border-bottom-left-radius: 14px;
 }
 .twig .twig:not(:last-child):after {
@@ -169,9 +169,9 @@ nav {
 }
 .node {
   position: relative;
-  border: 1px solid #dce8e9;
+  border: 1px solid var(--panel-border, #dce8e9);
   box-shadow: 0 3px 7px #174c5006;
-  background: white;
+  background: var(--surface);
   border-radius: 17px;
   overflow: hidden;
 }
@@ -227,7 +227,7 @@ nav {
 }
 .contactBtn {
   border-radius: 12px;
-  background: #f6f9fb;
+  background: var(--inset, #f6f9fb);
   padding: 8px 11px;
   font-size: 13px;
 }
@@ -240,7 +240,7 @@ nav {
 }
 .contactBtn.missing {
   color: var(--green);
-  background: #effaf7;
+  background: var(--tint-alt, #effaf7);
 }
 .contactBtn.missing svg {
   color: var(--green);
@@ -253,13 +253,13 @@ nav {
 }
 .detach:hover,
 .error {
-  background: #fff2ef;
-  color: #bc4939;
+  background: var(--warning-bg, #fff2ef);
+  color: var(--warning, #bc4939);
 }
 .nodeActions {
   min-height: 38px;
   padding: 4px 10px;
-  border-top: 1px solid #eef2f4;
+  border-top: 1px solid var(--divider, #eef2f4);
   gap: 3px;
   flex-wrap: wrap;
 }
@@ -272,7 +272,7 @@ nav {
 }
 .collapse {
   margin-right: auto;
-  color: #607987;
+  color: var(--subtle, #607987);
 }
 .contactOption {
   padding: 13px;
@@ -284,8 +284,8 @@ nav {
 }
 .contactOption.picked {
   border-color: #45b4a1;
-  background: #edf9f6;
-  color: #08776b;
+  background: var(--tint-alt, #edf9f6);
+  color: var(--selected, #08776b);
 }
 .contactFields {
   margin: 17px 0;
@@ -306,7 +306,7 @@ nav {
   color: var(--muted);
 }
 .error {
-  color: #bc4939;
+  color: var(--warning, #bc4939);
   padding: 12px;
   border-radius: 12px;
 }
@@ -376,9 +376,9 @@ article p {
     width: calc(100% - 28px);
     margin: 0 14px 13px;
     padding: 12px;
-    background: #eef9f7;
+    background: var(--tint-alt, #eef9f7);
     border-radius: 11px;
-    color: #07695e;
+    color: var(--selected, #07695e);
     justify-content: space-between;
     text-align: left;
     overflow-wrap: anywhere;
@@ -405,6 +405,7 @@ article p {
   }
   .tableTools {
     flex-basis: 100%;
+    min-width: 0;
     justify-content: start;
   }
   .tabs {
@@ -553,7 +554,7 @@ article p {
   }
 }
 .hint {
-  color: #607987;
+  color: var(--subtle, #607987);
   line-height: 1.55;
   font-size: 13px;
 }
@@ -566,10 +567,24 @@ form > .primary.full:last-child {
   bottom: 12px;
   box-shadow:
     0 6px 12px #1647381f,
-    0 13px 0 white;
+    0 13px 0 var(--surface);
 }
 form > .primary.full:last-child:disabled {
   opacity: 1;
   background: #e6eeef;
   color: #627980;
+}
+
+@media (max-width: 385px) {
+  .tableTools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tableTools .search {
+    max-width: none;
+  }
+  .tableTools .primary {
+    margin: 0;
+    font-size: 12px;
+  }
 }

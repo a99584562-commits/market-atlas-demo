@@ -1,0 +1,213 @@
+:root {
+  color-scheme: light;
+  --surface: white;
+  --map-1: #c5f1e7;
+  --map-2: #86decc;
+  --map-3: #45c4af;
+  --map-4: #1ba392;
+  --map-5: #08786f;
+  --map-border: #fff;
+  --map-label: #142e3c;
+  --map-empty: #dae5ea;
+}
+.themeToggle {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: #44617a;
+  margin-left: -12px;
+}
+.themeToggle:hover {
+  background: var(--tint);
+  color: var(--green);
+}
+.nightSky {
+  display: none;
+}
+@media (max-width: 920px) {
+  .themeToggle {
+    margin-left: -5px;
+  }
+}
+@media (max-width: 760px) {
+  .top .wrap {
+    gap: 8px;
+  }
+  .themeToggle {
+    width: 33px;
+    height: 33px;
+    margin: 0;
+  }
+  .top nav {
+    width: auto;
+    flex: 1;
+  }
+}
+@media (max-width: 365px) {
+  .top .wrap {
+    gap: 4px;
+    width: 96%;
+  }
+  .top nav {
+    gap: 4px;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e7f1f7;
+  --surface: #152535;
+  --inset: #101e2c;
+  --green: #52dfc3;
+  --muted: #a1b7c8;
+  --subtle: #b3c9d8;
+  --line: #2b4153;
+  --panel-border: #2a4051;
+  --control-border: #3b5366;
+  --divider: #273b4b;
+  --hover: #1b3c45;
+  --tint: #184842;
+  --tint-alt: #163a3e;
+  --selected: #7debd4;
+  --selected-muted: #b1e4dc;
+  --track: #304658;
+  --branch: #429c91;
+  --warning: #ffac9f;
+  --warning-bg: #48272e;
+  --shadow: 0 6px 24px #020d151e, 0 1px 3px #01081122;
+  --map-empty: #31465a;
+  --map-border: #102131;
+  --map-label: #081723;
+  --map-1: #215d61;
+  --map-2: #247f7d;
+  --map-3: #29a598;
+  --map-4: #45ccb0;
+  --map-5: #8af1cd;
+  --skyline: #26516a;
+  --window: #ffdc95;
+  --stripe: #83c9cb;
+  --tower-0: #247a84;
+  --tower-1: #29586c;
+  --tower-2: #33687d;
+  --side: #15364d;
+  --trees: #15595b;
+}
+[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse at 76% 0%, #10414385, transparent 58%) 0 0/100%
+      810px no-repeat,
+    #0c1723;
+}
+[data-theme="dark"] .top {
+  background: #122130f2;
+}
+[data-theme="dark"] .demo {
+  background: #23394c;
+  color: #bed3e0;
+}
+[data-theme="dark"] .themeToggle {
+  color: #ffdc91;
+  background: #23384a;
+  border-color: #3a5060;
+}
+[data-theme="dark"] .themeToggle:hover {
+  background: #354b5e;
+}
+[data-theme="dark"] sup {
+  color: var(--green);
+  background: var(--tint);
+}
+[data-theme="dark"] .on:after {
+  background: var(--green);
+}
+[data-theme="dark"] .dropdown {
+  box-shadow: 0 10px 38px #020a15b3;
+  outline: 1px solid var(--line);
+}
+[data-theme="dark"] .map,
+[data-theme="dark"] .tree {
+  background:
+    radial-gradient(#51768e45 0.82px, transparent 1px) 0 0/15px 15px,
+    radial-gradient(ellipse at center, #153340, #112131 85%);
+}
+[data-theme="dark"] .maptag {
+  filter: drop-shadow(0 4px 5px #020b1788);
+}
+[data-theme="dark"] .scenery {
+  background: linear-gradient(125deg, #18364a, #203d60);
+}
+[data-theme="dark"] .scenery:after {
+  background: linear-gradient(
+    110deg,
+    #163247 15%,
+    #163247df 44%,
+    transparent 73%
+  );
+}
+[data-theme="dark"] .district {
+  color: #8ce5d2;
+}
+[data-theme="dark"] .sunDisc {
+  display: none;
+}
+[data-theme="dark"] .nightSky {
+  display: inline;
+}
+[data-theme="dark"] :is(.role0, .m0) {
+  --color: #62e1c4;
+  --bg: #173f40;
+}
+[data-theme="dark"] :is(.role1, .m1) {
+  --color: #9fc6ff;
+  --bg: #213c5c;
+}
+[data-theme="dark"] :is(.role2, .m2) {
+  --color: #ffce83;
+  --bg: #45382d;
+}
+[data-theme="dark"] .primary:not(.danger) {
+  background: #47d5b7;
+  color: #062e31;
+}
+[data-theme="dark"] .primary:not(.danger):hover {
+  background: #77e6ce;
+}
+[data-theme="dark"] .primary.danger {
+  background: #a53a35;
+  color: white;
+}
+[data-theme="dark"] form > .primary.full:last-child:disabled {
+  background: var(--track);
+  color: var(--muted);
+}
+[data-theme="dark"] .trunk > .twig > .node {
+  border-color: #419b8f;
+}
+[data-theme="dark"]
+  :is(.detach, .contactBtn svg, .record > svg, .grid > span:first-child) {
+  color: var(--muted);
+}
+[data-theme="dark"] .detach:hover {
+  color: var(--warning);
+}
+[data-theme="dark"] dialog {
+  background: var(--surface);
+}
+[data-theme="dark"] dialog::backdrop {
+  background: #020811ad;
+}
+[data-theme="dark"] article :is(input, select) {
+  background: var(--inset);
+}
+[data-theme="dark"] .search input {
+  background: transparent;
+}
+[data-theme="dark"] input::placeholder {
+  color: #94adbf;
+}
+[data-theme="dark"] .toast {
+  background: #d7f6f1;
+  color: #102c38;
+}

@@ -19,12 +19,43 @@ import {
   Pencil,
   Info,
   CalendarCheck2,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { regions, methods, roles, plural, summary, mln, format } from "./model";
 import { AtlasMap, Year, Summary, roleIcons } from "./Map";
 import { Tree, AddCompany, Assign } from "./Tree";
 import { seed, toTree, directory, attach, detach } from "./relations";
 import "./tree.css";
+import "./theme.css";
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(
+    document.documentElement.dataset.theme === "dark",
+  );
+  const label = dark ? "Включить светлую тему" : "Включить тёмную тему";
+  function toggle() {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    setDark(!dark);
+    try {
+      localStorage.setItem("market-atlas.theme", next);
+    } catch {
+      // The switch still works when browser storage is disabled.
+    }
+  }
+  return (
+    <button
+      type="button"
+      className="themeToggle"
+      aria-label={label}
+      title={label}
+      onClick={toggle}
+    >
+      {dark ? <Sun size={19} /> : <Moon size={18} />}
+    </button>
+  );
+}
 
 const storage = "market-atlas.v1";
 const initial = () => {
@@ -698,6 +729,7 @@ function App() {
             <Info size={15} />
             Деморежим
           </button>
+          <ThemeToggle />
         </div>
       </header>
       <main className="wrap">

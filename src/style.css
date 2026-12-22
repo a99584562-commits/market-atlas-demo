@@ -134,7 +134,7 @@ nav button,
   height: 100%;
   position: relative;
   font-size: 15px;
-  color: #5d7180;
+  color: var(--subtle, #5d7180);
   font-weight: 700;
 }
 .on:after {
@@ -188,8 +188,8 @@ nav button,
   height: 42px;
   padding: 0 13px;
   border-radius: 12px;
-  background: white;
-  border: 1px solid #dfe7eb;
+  background: var(--surface);
+  border: 1px solid var(--control-border, #dfe7eb);
   box-shadow: 0 1px 3px #234d6606;
   font-size: 13px;
   font-weight: 700;
@@ -237,7 +237,7 @@ footer {
   right: 0;
   top: 50px;
   padding: 12px;
-  background: white;
+  background: var(--surface);
   border-radius: 15px;
   width: 310px;
   box-shadow: 0 12px 45px #14375326;
@@ -275,9 +275,9 @@ footer {
   margin-bottom: 22px;
 }
 .card {
-  background: white;
+  background: var(--surface);
   border-radius: 23px;
-  border: 1px solid #e2ebef;
+  border: 1px solid var(--panel-border, #e2ebef);
   box-shadow: var(--shadow);
   overflow: hidden;
 }
@@ -287,7 +287,7 @@ footer {
     radial-gradient(#bed7e065 0.82px, transparent 1px) 0 0/15px 15px,
     radial-gradient(ellipse at center, #e7f6f6, #f9fcff 92%);
   min-height: clamp(430px, 33vw, 512px);
-  border-color: #dbe8ed;
+  border-color: var(--panel-border, #dbe8ed);
 }
 .geo {
   position: absolute;
@@ -332,7 +332,7 @@ footer {
   bottom: 18px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: white;
+  background: var(--surface);
   overflow: hidden;
 }
 .zoom button {
@@ -348,7 +348,7 @@ footer {
   font-size: 12px;
   font-weight: 650;
   flex-wrap: wrap;
-  color: #526876;
+  color: var(--subtle, #526876);
   pointer-events: none;
 }
 .legend div {
@@ -364,7 +364,7 @@ footer {
   gap: 6px;
 }
 .nodata i {
-  background: #dae5ea;
+  background: var(--map-empty, #dae5ea);
   width: 12px;
   height: 12px;
 }
@@ -515,7 +515,7 @@ small {
   height: 72px;
 }
 .tabs small {
-  background: #edf2f5;
+  background: var(--track, #edf2f5);
   border-radius: 7px;
   padding: 2px 6px;
 }
@@ -554,7 +554,7 @@ small {
 .head {
   font-size: 12px;
   font-weight: 700;
-  background: #f8fafc;
+  background: var(--inset, #f8fafc);
   min-height: 41px;
 }
 .record,
@@ -563,7 +563,7 @@ small {
   font-weight: 550;
   min-height: 62px;
   padding-block: 11px;
-  border-top: 1px solid #edf1f3;
+  border-top: 1px solid var(--divider, #edf1f3);
   overflow-wrap: anywhere;
 }
 .record:hover,
@@ -571,7 +571,7 @@ small {
 .zoom button:hover,
 .partner:hover,
 .connection button:hover {
-  background: #f3fbf9;
+  background: var(--hover, #f3fbf9);
 }
 .grid > span:first-child,
 .record > svg,
@@ -604,7 +604,7 @@ small {
 .value i {
   margin-top: 5px;
   width: min(100%, 108px);
-  background: #e8f1f1;
+  background: var(--track, #e8f1f1);
 }
 .value em {
   background: #2cbaa2;
@@ -674,7 +674,7 @@ article header {
   height: 65px;
   position: sticky;
   top: 0;
-  background: white;
+  background: var(--surface);
   gap: 14px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 26px;
@@ -696,7 +696,7 @@ article p {
   line-height: 1.65;
 }
 dl {
-  background: #f4f8fa;
+  background: var(--inset, #f4f8fa);
   border-radius: 15px;
   padding: 8px 16px;
   margin: 21px 0;
@@ -756,9 +756,9 @@ article select {
   padding: 11px;
   margin-top: 6px;
   width: 100%;
-  border: 1px solid #cedce2;
+  border: 1px solid var(--control-border, #cedce2);
   border-radius: 10px;
-  background: white;
+  background: var(--surface);
   font-size: 14px;
   font-weight: 500;
 }
@@ -1064,9 +1064,6 @@ article select {
   }
   .regionrow {
     font-size: 12px;
-  }
-  .tabbar .primary {
-    width: 100%;
   }
   article {
     padding-inline: 18px;

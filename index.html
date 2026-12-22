@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
+    <script>
+      // Choose the palette before drawing the first frame.
+      let theme;
+      try {
+        theme = localStorage.getItem("market-atlas.theme");
+      } catch {}
+      document.documentElement.dataset.theme =
+        theme === "dark" || theme === "light"
+          ? theme
+          : matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+    </script>
     <title>Карта регионов и связи компаний</title>
     <link rel="icon" href="data:," />
   </head>
